@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaksi Berhasil</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      background: #f6f6f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 32px 24px;
+      text-align: center;
+      max-width: 340px;
+      width: 100%;
+    }
+    .icon {
+      font-size: 48px;
+      color: #4caf50;
+      margin-bottom: 16px;
+    }
+    h2 {
+      color: #333;
+      margin-bottom: 16px;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .stars {
+      margin: 16px 0;
+      font-size: 32px;
+      color: #ffd700;
+      cursor: pointer;
+    }
+    .stars span {
+      transition: color 0.2s;
+    }
+    .stars span.selected {
+      color: #ffc107;
+    }
+    p {
+      color: #666;
+      margin-bottom: 24px;
+      font-size: 1rem;
+    }
+    .btn {
+      background: #4caf50;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 32px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(76,175,80,0.08);
+      transition: background 0.2s;
+    }
+    .btn:hover {
+      background: #388e3c;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+          <!-- Icon centang -->
+          <div class="icon">
+            ✓
+          </div>
+
+          <!-- Pesan -->
+          <h2>TRANSAKSI BERHASIL</h2>
+
+          <!-- Rating -->
+          <div class="stars" id="stars">
+            <span data-value="1">★</span>
+            <span data-value="2">★</span>
+            <span data-value="3">★</span>
+            <span data-value="4">★</span>
+            <span data-value="5">★</span>
+          </div>
+
+          <p>TERIMA KASIH</p>
+
+          <!-- Tombol -->
+          <button class="btn" onclick="goBack()">KEMBALI</button>
+        </div>
+
+        <script>
+
+          // Rating bintang: pastikan semua putih/abu di awal
+          const stars = document.querySelectorAll("#stars span");
+          stars.forEach(star => {
+            star.classList.remove("active");
+            star.style.color = '#ccc';
+          });
+          stars.forEach(star => {
+            star.addEventListener("click", () => {
+              const value = star.getAttribute("data-value");
+              stars.forEach(s => {
+                s.classList.remove("active");
+                s.style.color = '#ccc';
+              });
+              for (let i = 0; i < value; i++) {
+                stars[i].classList.add("active");
+                stars[i].style.color = '#FFD600';
+              }
+              alert("Kamu memberi rating: " + value + " bintang");
+            });
+          });
+
+          // Tombol kembali
+          function goBack() {
+            window.location.href = "index.html";
+          }
+        </script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canteen Menu</title>
+  <style>
+    /* RESET */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #000;
+      color: #333;
+      padding: 20px;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    /* SEARCH BAR */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: #f1f1f1;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 15px;
+    }
+
+    .search-bar input {
+      border: none;
+      outline: none;
+      background: transparent;
+      flex: 1;
+      font-size: 14px;
+    }
+
+    /* FILTER BUTTONS */
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      background: #f1f1f1;
+      font-size: 14px;
+    }
+
+    .filter-btn.active {
+      background: #00e676;
+      color: white;
+      font-weight: bold;
+    }
+
+    /* MENU GRID */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+    }
+
+    .menu-item {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .menu-item:hover {
+      transform: scale(1.03);
+    }
+
+    .menu-item img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+    }
+
+    .menu-info {
+      padding: 10px;
+    }
+
+    .menu-info h3 {
+      font-size: 16px;
+      margin-bottom: 5px;
+    }
+
+    .price {
+      font-size: 14px;
+      color: red;
+      margin-bottom: 5px;
+    }
+
+    .rating {
+      font-size: 12px;
+      color: gray;
+    }
+
+    /* DETAIL PAGE */
+    .detail-page {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      display: none;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+      z-index: 999;
+    }
+
+    .detail-page.active {
+      display: flex;
+    }
+
+    .back-btn {
+      align-self: flex-start;
+      margin-bottom: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .detail-content img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+
+    .detail-content h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .detail-footer {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .buy-btn {
+      background: black;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Canteen</h1>
+    <button class="cart-btn">🛒</button>
+  </div>
+
+  <!-- SEARCH BAR -->
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search">
+  </div>
+
+  <!-- FILTER -->
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">Semua</button>
+    <button class="filter-btn" data-filter="makanan">Makanan</button>
+    <button class="filter-btn" data-filter="minuman">Minuman</button>
+  </div>
+
+  <!-- MENU GRID -->
+  <div class="menu-grid" id="menuGrid"></div>
+
+  <!-- DETAIL PAGE -->
+  <div class="detail-page" id="detailPage">
+    <button class="back-btn" onclick="closeDetail()">← Kembali</button>
+    <div class="detail-content">
+      <img id="detailImg" src="" alt="">
+      <h2 id="detailName"></h2>
+      <p id="detailPrice"></p>
+      <p id="detailRating"></p>
+    </div>
+    <div class="detail-footer">
+      <p id="detailPriceFooter" style="font-weight:bold; color:red;"></p>
+      <button class="buy-btn">BELI SEKARANG</button>
+    </div>
+  </div>
+
+<script>
+  const menuData = [
+    {name: "Ketoprak", price: "Rp 10.000", category: "makanan", img: "https://i.ibb.co/0nVHZTb/ketoprak.jpg"},
+    {name: "Gado Gado", price: "Rp 10.000", category: "makanan", img: "https://i.ibb.co/3WkJ7d6/gado.jpg"},
+    {name: "Mie Goreng", price: "Rp 7.000", category: "makanan", img: "https://i.ibb.co/dMfzjqb/miegoreng.jpg"},
+    {name: "Ayam Teriyaki", price: "Rp 10.000", category: "makanan", img: "https://i.ibb.co/RQq0LrW/teriyaki.jpg"},
+    {name: "Ayam Rica-Rica", price: "Rp 10.000", category: "makanan", img: "https://i.ibb.co/ZhVYvHt/rica.jpg"},
+    {name: "Kulit Crispy", price: "Rp 10.000", category: "makanan", img: "https://i.ibb.co/0jKPw0k/crispy.jpg"},
+    {name: "Seblak", price: "Rp 7.000", category: "makanan", img: "https://i.ibb.co/7XwtxxR/seblak.jpg"},
+    {name: "Soto Ayam", price: "Rp 7.000", category: "makanan", img: "https://i.ibb.co/zbYjRht/soto.jpg"},
+    {name: "Yogurt", price: "Rp 10.000", category: "minuman", img: "https://i.ibb.co/7QxggrZ/yogurt.jpg"},
+    {name: "Teh Poci", price: "Rp 5.000", category: "minuman", img: "https://i.ibb.co/VN90hLQ/tepoci.jpg"},
+    {name: "Drink BengBeng", price: "Rp 5.000", category: "minuman", img: "https://i.ibb.co/hFfsnXs/bengbeng.jpg"},
+    {name: "Milkshake", price: "Rp 10.000", category: "minuman", img: "https://i.ibb.co/HT8z6Rm/milkshake.jpg"},
+    {name: "Milo", price: "Rp 5.000", category: "minuman", img: "https://i.ibb.co/X2Ct7qj/milo.jpg"},
+    {name: "Chocolatos", price: "Rp 5.000", category: "minuman", img: "https://i.ibb.co/g7HQPRr/chocolatos.jpg"},
+    {name: "Jasjus", price: "Rp 3.000", category: "minuman", img: "https://i.ibb.co/YThM9fj/jasjus.jpg"},
+    {name: "GoodDay", price: "Rp 5.000", category: "minuman", img: "https://i.ibb.co/x6zMRdy/goodday.jpg"}
+  ];
+
+  const menuGrid = document.getElementById("menuGrid");
+  const searchInput = document.getElementById("searchInput");
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const detailPage = document.getElementById("detailPage");
+
+  function renderMenu(filter = "all", search = "") {
+    menuGrid.innerHTML = "";
+    menuData.filter(item => 
+      (filter === "all" || item.category === filter) &&
+      item.name.toLowerCase().includes(search.toLowerCase())
+    ).forEach(item => {
+      const card = document.createElement("div");
+      card.classList.add("menu-item");
+      card.innerHTML = `
+        <img src="${item.img}" alt="${item.name}">
+        <div class="menu-info">
+          <h3>${item.name}</h3>
+          <p class="price">${item.price}</p>
+          <p class="rating">⭐ 4.9 | 1000+ Dibeli Siswa</p>
+        </div>
+      `;
+      card.onclick = () => openDetail(item);
+      menuGrid.appendChild(card);
+    });
+  }
+
+  function openDetail(item) {
+    document.getElementById("detailImg").src = item.img;
+    document.getElementById("detailName").textContent = item.name;
+    document.getElementById("detailPrice").textContent = "Harga: " + item.price;
+    document.getElementById("detailPriceFooter").textContent = item.price;
+    document.getElementById("detailRating").textContent = "⭐ 4.9 | 1000+ Dibeli Siswa";
+    detailPage.classList.add("active");
+  }
+
+  function closeDetail() {
+    detailPage.classList.remove("active");
+  }
+
+  // FILTER BUTTON
+  filterBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelector(".filter-btn.active").classList.remove("active");
+      btn.classList.add("active");
+      renderMenu(btn.dataset.filter, searchInput.value);
+    });
+  });
+
+  // SEARCH
+  searchInput.addEventListener("input", () => {
+    const filter = document.querySelector(".filter-btn.active").dataset.filter;
+    renderMenu(filter, searchInput.value);
+  });
+
+  // First render
+  renderMenu();
+</script>
+
+</body>
+</html>
